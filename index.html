@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNAP Quant Sectionals</title></head><body><div id="root"></div>
+<script>
+(function(){
+var P='snapquant:';
+var r=(location.hash||'').replace(/^#/,'');
+window.instinctFile=Object.freeze({
+ initialRoute:r&&r.charAt(0)==='/'?r:'/',
+ route:function(p){try{history.replaceState(null,'','#'+p)}catch(e){}},
+ asset:function(u){return u},
+ live:{subscribe:function(){return function(){}},hold:function(){},reveal:function(){}},
+ request:function(m,p){
+  if(m==='local.read'){var v=localStorage.getItem(P+p.key);return Promise.resolve(v===null?{status:'memory'}:{status:'saved',value:v});}
+  if(m==='local.write'){try{localStorage.setItem(P+p.key,p.value);return Promise.resolve({status:'saved'});}catch(e){return Promise.resolve({status:'unknown'});}}
+  return Promise.resolve({status:'unavailable'});
+ }
+});
+})();
+async function get(u){var t=await (await fetch(u)).text();return t.replace(/\s+/g,'')}
+async function unpack(b64){var bin=atob(b64),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+ var s=new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
+(async function(){
+ var css=await unpack(await get('css.txt'));
+ var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ var parts=await Promise.all([0,1,2,3,4].map(function(i){return get('d'+i+'.txt')}));
+ var js=await unpack(parts.join(''));
+ var sc=document.createElement('script');sc.textContent=js;document.body.appendChild(sc);
+})();
+</script></body></html>
